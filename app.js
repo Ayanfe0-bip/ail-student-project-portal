@@ -1068,8 +1068,16 @@ async function navigateDashboard(section) {
             Refresh
           </button>
         </div>
-        ${html}
+                ${html}
       `;
+
+      if (section === "messages") {
+        content.querySelectorAll(
+          "#student-message-form, .admin-reply-form"
+        ).forEach(form => {
+          form.addEventListener("submit", sendPortalMessage);
+        });
+      }
     }
 
   } catch (error) {
