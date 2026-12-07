@@ -655,14 +655,17 @@ function renderDashboard(role) {
   `;
 }
 
-function navigateDashboard(section) {
+
+async function navigateDashboard(section) {
   if (!state.user) {
     showLogin();
     return;
   }
 
   const role = state.user.role;
-  const allowed = role === "admin"
+  const isAdmin = role === "admin";
+
+  const allowed = isAdmin
     ? ["home", "projects", "messages", "masterclass", "notifications", "students"]
     : ["home", "projects", "messages", "masterclass", "notifications", "profile"];
 
@@ -670,6 +673,16 @@ function navigateDashboard(section) {
     showNotice("You do not have permission to access this section.");
     return;
   }
+
+  const labels = {
+    home: "Overview",
+    projects: isAdmin ? "Project Reviews" : "My Projects",
+    messages: isAdmin ? "Student Messages" : "Messages",
+    masterclass: "AiL Masterclass",
+    notifications: isAdmin ? "Announcements" : "Notifications",
+    students: "Student Management",
+    profile: "My Profile"
+  };
 
   document.querySelectorAll(".nav-item").forEach(item => {
     item.classList.remove("active");
@@ -680,33 +693,330 @@ function navigateDashboard(section) {
 
   if (clicked) clicked.classList.add("active");
 
-  const labels = {
-    home: "Overview",
-    projects: "Project Submissions",
-    messages: role === "admin" ? "Student Messages" : "Messages",
-    masterclass: "AiL Masterclass",
-    notifications: "Announcements & Notifications",
-    students: "Student Management",
-    profile: "My Profile"
-  };
-
   const content = document.getElementById("dashboard-content");
   if (!content) return;
 
+  const title = labels[section] || "Workspace";
+
   content.innerHTML = `
     <div class="content-heading">
-      <h2>${labels[section] || "Workspace"}</h2
-       
->
+      <h2>${escapeHTML(title)}</h2>
     </div>
-
-    <div class="empty-state">
-      <span class="empty-icon">✦</span>
-      <strong>${labels[section] || "Workspace"} is being prepared</strong>
-      <p>This section will become available as its features are connected.</p>
+    <div class="loading-state">
+      <div class="loader"></div>
+      <p>Loading your information...</p>
     </div>
   `;
-}
+
+  async function loadData(endpoint) {
+    const response = await fetch(endpoint, {
+      method: "GET",
+      cache: "no-store"
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Unable to load information.");
+    }
+
+    return result;
+  }
+
+  function dateText(value) {
+    if (!value) return "Date unavailable";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+      ? "Date unavailable"
+      : date.toLocaleDateString();
+  }
+
+  function statusText(item) {
+    return String(
+      item.status ||
+      item.grade ||
+      (item.score !== undefined ? "Reviewed" : "Submitted")
+    );
+  }
+
+  function recordCard(heading, description, status = "") {
+    return `
+      <article class="content-section record-card">
+        <div class="content-heading">
+          <h3>${escapeHTML(heading)}</h3>
+          ${status ? `<span class="status-badge">${escapeHTML(status)}</span>` : ""}
+        </div>
+        <p>${escapeHTML(description || "No additional information.")}</p>
+      </article>
+    `;
+  }
+
+  function emptyState(message) {
+    return `
+      <div class="empty-state">
+        <span class="empty-icon">✦</span>
+        <strong>${escapeHTML(message)}</strong>
+        <p>New information will appear here when available.</p>
+      </div>
+    `;
+  }
+
+  function renderRecords(items, formatter, emptyMessage) {
+    if (!Array.isArray(items) || items.length === 0) {
+      return emptyState(emptyMessage);
+    }
+
+    return items.map(formatter).join("");
+  }
+
+  try {
+    let html = "";
+
+    if (section === "home") {
+      const endpoints = isAdmin
+        ? [
+            "/api/admin-students",
+            "/api/admin-submissions",
+            "/api/admin-messages"
+          ]
+        : [
+            "/api/student-submissions",
+            "/api/student-notifications",
+            "/api/student-data"
+          ];
+
+      const results = await Promise.all(
+        endpoints.map(endpoint =>
+          loadData(endpoint).catch(() => ({}))
+        )
+      );
+
+      const counts = isAdmin
+        ? [
+            ["Total Students", results[0].total ?? 0],
+            ["Pending Students", results[0].pending ?? 0],
+            ["Project Submissions", results[1].total ?? 0],
+            ["Unread Messages", results[2].unread ?? 0]
+          ]
+        : [
+            ["My Projects", results[0].total ?? 0],
+            ["Notifications", results[1].total ?? 0],
+            ["Unread Notifications", results[1].unread ?? 0],
+            ["Account", results[2].student ? "Active" : "—"]
+          ];
+
+      html = `
+        <section class="welcome-banner">
+          <h1>Welcome, ${escapeHTML(state.user.name || (isAdmin ? "Administrator" : "Student"))}</h1>
+          <p>
+            ${isAdmin
+              ? "Manage student activities, project submissions and communication."
+              : "Track your projects, receive updates and continue learning with AiL."}
+          </p>
+        </section>
+
+        <div class="stats-grid">
+          ${counts.map(([label, value]) => `
+            <article class="stat-card">
+              <span>${escapeHTML(label)}</span>
+              <strong>${escapeHTML(value)}</strong>
+            </article>
+          `).join("")}
+        </div>
+
+        ${emptyState("Your dashboard information is up to date")}
+      `;
+    }
+
+    else if (section === "projects") {
+      const result = await loadData(
+        isAdmin ? "/api/admin-submissions" : "/api/student-submissions"
+      );
+
+      const items = result.submissions || [];
+
+      html = renderRecords(
+        items,
+        item => {
+          const heading = item.title ||
+            item.projectTitle ||
+            item.name ||
+            item.category ||
+            "Project submission";
+
+          const details = [
+            item.studentName || item.name || "",
+            item.category || "",
+            item.projectType || "",
+            item.score !== undefined ? `Score: ${item.score}/100` : "",
+            dateText(item.createdAt || item.submittedAt)
+          ].filter(Boolean).join(" • ");
+
+          return recordCard(
+            heading,
+            details,
+            statusText(item)
+          );
+        },
+        "No project submissions found"
+      );
+    }
+
+    else if (section === "students") {
+      const result = await loadData("/api/admin-students");
+
+      html = `
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span>Total Students</span>
+            <strong>${result.total ?? 0}</strong>
+          </article>
+          <article class="stat-card">
+            <span>Pending Approval</span>
+            <strong>${result.pending ?? 0}</strong>
+          </article>
+          <article class="stat-card">
+            <span>Approved</span>
+            <strong>${result.approved ?? 0}</strong>
+          </article>
+          <article class="stat-card">
+            <span>Rejected</span>
+            <strong>${result.rejected ?? 0}</strong>
+          </article>
+        </div>
+
+        ${renderRecords(
+          result.students || [],
+          student => recordCard(
+            student.name || "Student",
+            `${student.email || ""} • ${student.phone || ""} • Registered: ${dateText(student.createdAt)}`,
+            student.status || "pending"
+          ),
+          "No student accounts found"
+        )}
+      `;
+    }
+
+    else if (section === "messages") {
+      const result = await loadData(
+        isAdmin ? "/api/admin-messages" : "/api/student-messages"
+      );
+
+      html = `
+        <div class="content-section">
+          <p>${isAdmin
+            ? "Messages received from students and administrator conversations."
+            : "Your conversation with the AiL administration."}</p>
+        </div>
+
+        ${renderRecords(
+          result.messages || [],
+          message => recordCard(
+            message.senderName || (message.senderRole === "admin" ? "Administrator" : "Student"),
+            `${message.message || ""} • ${dateText(message.createdAt)}`,
+            message.read ? "Read" : "New"
+          ),
+          "No messages yet"
+        )}
+      `;
+    }
+
+    else if (section === "notifications") {
+      const result = await loadData(
+        isAdmin ? "/api/admin-announcements" : "/api/student-notifications"
+      );
+
+      const items = isAdmin
+        ? result.announcements || []
+        : result.notifications || [];
+
+      html = `
+        ${isAdmin ? `
+          <div class="content-section">
+            <p>Published announcements for the student community.</p>
+          </div>
+        ` : ""}
+
+        ${renderRecords(
+          items,
+          item => recordCard(
+            item.title || "Notification",
+            `${item.message || ""} • ${dateText(item.createdAt)}`,
+            item.type || (item.read ? "Read" : "New")
+          ),
+          isAdmin ? "No announcements published yet" : "You have no notifications"
+        )}
+      `;
+    }
+
+    else if (section === "profile") {
+      const result = await loadData("/api/student-data");
+      const student = result.student || {};
+
+      html = `
+        <section class="content-section">
+          <div class="content-heading">
+            <h3>Student Information</h3>
+          </div>
+
+          ${recordCard("Full Name", student.name || student.fullName || state.user.name)}
+          ${recordCard("Email Address", student.email || state.user.email)}
+          ${recordCard("Phone Number", student.phone || "Not provided")}
+          ${recordCard("Account Status", student.status || (student.approved ? "Approved" : "Pending"))}
+        </section>
+      `;
+    }
+
+    else if (section === "masterclass") {
+      html = `
+        <section class="content-section">
+          <div class="content-heading">
+            <h3>AiL Masterclass</h3>
+          </div>
+          <div class="empty-state">
+            <span class="empty-icon">🎓</span>
+            <strong>Shared learning community</strong>
+            <p>The Masterclass messaging, media sharing and voice-note features are being connected.</p>
+          </div>
+        </section>
+      `;
+    }
+
+    if (content.isConnected) {
+      content.innerHTML = `
+        <div class="content-heading">
+          <h2>${escapeHTML(title)}</h2>
+          <button class="btn btn-secondary btn-small"
+            onclick="navigateDashboard('${section}')">
+            Refresh
+          </button>
+        </div>
+        ${html}
+      `;
+    }
+
+  } catch (error) {
+    if (content.isConnected) {
+      content.innerHTML = `
+        <div class="content-heading">
+          <h2>${escapeHTML(title)}</h2>
+        </div>
+        <div class="notice error">
+          ${escapeHTML(error.message)}
+        </div>
+        <button class="btn btn-secondary"
+          onclick="navigateDashboard('${section}')">
+          Try Again
+        </button>
+      `;
+    }
+  }
+
+  const sidebar = document.getElementById("sidebar");
+  if (sidebar) sidebar.classList.remove("open");
+        }
 
 function toggleSidebar() {
   const sidebar = document.getElementById("sidebar");
