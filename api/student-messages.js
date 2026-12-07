@@ -25,7 +25,7 @@ function getStudentIdentifiers(student) {
 }
 
 function belongsToStudent(message, identifiers) {
-  const values = [
+  const senderValues = [
     message.senderId,
     message.sender_id,
     message.studentId,
@@ -36,10 +36,29 @@ function belongsToStudent(message, identifiers) {
     message.student_email
   ];
 
-  return values.some(value => {
+  const recipientValues = [
+    message.recipientId,
+    message.recipient_id,
+    message.recipientEmail,
+    message.recipient_email
+  ];
+
+  const senderMatches = senderValues.some(value => {
     const normalized = normalize(value);
     return normalized && identifiers.includes(normalized);
   });
+
+  const recipientMatches = recipientValues.some(value => {
+    const normalized = normalize(value);
+    return normalized && identifiers.includes(normalized);
+  });
+
+  const senderRole = normalize(message.senderRole);
+
+  return (
+    (senderMatches && (!senderRole || senderRole === "student")) ||
+    (recipientMatches && senderRole === "admin")
+  );
 }
 
 module.exports = async function handler(req, res) {
@@ -119,7 +138,10 @@ module.exports = async function handler(req, res) {
       const record = {
         id,
         senderId: String(
-          student.id || student.studentId || student.student_id || ""
+          student.id ||
+          student.studentId ||
+          student.student_id ||
+          ""
         ),
         senderEmail: String(student.email || ""),
         senderName: String(student.name || "Student"),
@@ -156,3 +178,4 @@ module.exports = async function handler(req, res) {
     });
   }
 };
+          
