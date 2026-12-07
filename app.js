@@ -1131,13 +1131,20 @@ async function navigateDashboard(section) {
                 ${html}
       `;
 
-      if (section === "messages") {
+           if (section === "messages") {
         content.querySelectorAll(
           "#student-message-form, .admin-reply-form"
         ).forEach(form => {
           form.addEventListener("submit", sendPortalMessage);
         });
       }
+
+      if (section === "masterclass") {
+        const form = content.querySelector("#masterclass-message-form");
+
+        if (form) {
+          form.addEventListener("submit", sendMasterclassMessage);
+        }
     }
 
   } catch (error) {
