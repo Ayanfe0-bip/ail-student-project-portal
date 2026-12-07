@@ -1,5 +1,9 @@
 
 const {
+  requireAuth
+} = require("../lib/auth");
+
+const {
   listJSON
 } = require("../lib/storage");
 
@@ -13,6 +17,10 @@ module.exports = async function handler(req, res) {
       error: "Method not allowed."
     });
   }
+
+  const admin = requireAuth(req, res, ["admin"]);
+
+  if (!admin) return;
 
   try {
     const [
