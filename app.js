@@ -1231,6 +1231,53 @@ async function sendPortalMessage(event) {
   }
 }
 
+async function sendMasterclassMessage(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const message = String(
+    new FormData(form).get("message") || ""
+  ).trim();
+
+  if (!message) {
+    showNotice("Please enter a class message.");
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Sending...";
+  }
+
+  try {
+    const response = await fetch("/api/masterclass", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Unable to send class message.");
+    }
+
+    showNotice("Your message has been shared with the class.", "success");
+    await navigateDashboard("masterclass");
+
+  } catch (error) {
+    showNotice(error.message);
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Send to Masterclass";
+    }
+  }
+}
+
 function toggleSidebar() {
   const sidebar = document.getElementById("sidebar");
 
