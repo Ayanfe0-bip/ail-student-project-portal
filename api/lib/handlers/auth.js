@@ -4,12 +4,12 @@ const crypto = require("crypto");
 const {
   setSessionCookie,
   verifyPassword
-} = require("../lib/auth");
+  } = require("../auth");
 
 const {
   listJSON,
   readJSON
-} = require("../lib/storage");
+  } = require("../storage");
 
 function send(res, status, data) {
   return res.status(status).json(data);
