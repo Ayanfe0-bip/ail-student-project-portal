@@ -1093,6 +1093,76 @@ async function navigateDashboard(section) {
   if (sidebar) sidebar.classList.remove("open");
 }
 
+async function sendPortalMessage(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const message = String(
+    new FormData(form).get("message") || ""
+  ).trim();
+
+  if (!message) {
+    showNotice("Please enter a message.");
+    return;
+  }
+
+  const isReply = form.classList.contains("admin-reply-form");
+
+  const payload = isReply
+    ? {
+        action: "reply",
+        studentId: form.dataset.studentId || "",
+        studentEmail: form.dataset.studentEmail || "",
+        message
+      }
+    : { message };
+
+  if (isReply && !payload.studentId && !payload.studentEmail) {
+    showNotice("Student information is missing.");
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Sending...";
+  }
+
+  try {
+    const response = await fetch(
+      isReply ? "/api/admin-messages" : "/api/student-messages",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Message could not be sent.");
+    }
+
+    showNotice(
+      isReply ? "Reply sent successfully." : "Message sent successfully.",
+      "success"
+    );
+
+    await navigateDashboard("messages");
+
+  } catch (error) {
+    showNotice(error.message);
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = isReply ? "Send Reply" : "Send Message";
+    }
+  }
+}
+
 function toggleSidebar() {
   const sidebar = document.getElementById("sidebar");
 
