@@ -1237,3 +1237,352 @@ tr:last-child td {
     transition-duration: .01ms !important;
   }
 }
+
+/* =========================================
+   AiL PREMIUM DASHBOARD AND MASTERCLASS UI
+========================================= */
+
+.dashboard {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(24, 105, 190, .13), transparent 38%),
+    #06111f;
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #0b1d33 0%, #071426 100%);
+  border-right: 1px solid rgba(112, 178, 255, .15);
+}
+
+.sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f3f8ff;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.sidebar .brand small {
+  display: block;
+  margin-top: 4px;
+  color: #91a9c5;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.nav-item {
+  border: 1px solid transparent;
+  border-radius: 11px;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.nav-item:hover {
+  background: rgba(71, 151, 255, .10);
+  border-color: rgba(112, 178, 255, .13);
+  transform: translateX(3px);
+}
+
+.nav-item.active {
+  color: #ffffff;
+  background: linear-gradient(100deg, rgba(39, 126, 235, .28), rgba(35, 190, 208, .10));
+  border-color: rgba(89, 169, 255, .28);
+  box-shadow: inset 3px 0 #55b7ff;
+}
+
+.nav-icon {
+  color: #74c6ff;
+}
+
+.topbar {
+  background: rgba(7, 20, 38, .86);
+  backdrop-filter: blur(16px);
+  border-bottom-color: rgba(112, 178, 255, .13);
+}
+
+.avatar {
+  box-shadow: 0 0 22px rgba(55, 157, 255, .18);
+  font-weight: 800;
+}
+
+.dashboard-content {
+  animation: ailDashboardEnter .45s ease both;
+}
+
+@keyframes ailDashboardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.welcome-banner {
+  min-height: 185px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-color: rgba(91, 174, 255, .28);
+  background:
+    radial-gradient(circle at 85% 25%, rgba(49, 206, 221, .22), transparent 28%),
+    linear-gradient(115deg, #123b69 0%, #0b2a4c 55%, #10434c 100%);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .16);
+}
+
+.welcome-banner::before {
+  content: "AiL";
+  position: absolute;
+  right: 45px;
+  bottom: -42px;
+  color: rgba(255, 255, 255, .045);
+  font: 900 170px Manrope, sans-serif;
+  letter-spacing: -14px;
+  pointer-events: none;
+}
+
+.welcome-banner::after {
+  width: 280px;
+  height: 280px;
+  border: 1px solid rgba(135, 214, 255, .13);
+  box-shadow: 0 0 0 25px rgba(135, 214, 255, .025),
+              0 0 0 55px rgba(135, 214, 255, .02);
+  animation: ailOrb 9s ease-in-out infinite alternate;
+}
+
+@keyframes ailOrb {
+  from { transform: translateY(0) scale(.95); }
+  to { transform: translateY(22px) scale(1.08); }
+}
+
+.welcome-banner h1 {
+  font-size: clamp(25px, 3vw, 35px);
+  letter-spacing: -1.2px;
+}
+
+.welcome-banner p {
+  line-height: 1.8;
+}
+
+.stats-grid {
+  gap: 16px;
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 112px;
+  border-color: rgba(112, 178, 255, .16);
+  background: linear-gradient(145deg, rgba(18, 42, 69, .96), rgba(9, 25, 44, .96));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .12);
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(83, 181, 255, .42);
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  width: 85px;
+  height: 85px;
+  right: -28px;
+  bottom: -35px;
+  border-radius: 50%;
+  background: rgba(65, 160, 255, .10);
+}
+
+.stat-card span {
+  color: #a8bfd9;
+  font-weight: 600;
+}
+
+.stat-card strong {
+  color: #f4f9ff;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+.content-section {
+  animation: ailDashboardEnter .35s ease both;
+}
+
+.content-section .content-heading h2,
+.content-section .content-heading h3 {
+  color: #edf6ff;
+}
+
+.panel,
+.record-card {
+  border-color: rgba(112, 178, 255, .15);
+  background: linear-gradient(145deg, rgba(15, 36, 60, .96), rgba(8, 24, 42, .96));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .10);
+}
+
+.record-card {
+  padding: 19px;
+  border: 1px solid rgba(112, 178, 255, .15);
+  border-radius: 15px;
+  margin-top: 13px;
+}
+
+.empty-state {
+  background: rgba(13, 34, 57, .55);
+  border-color: rgba(112, 178, 255, .2);
+}
+
+.status-badge {
+  border: 1px solid rgba(91, 177, 255, .2);
+  border-radius: 30px;
+  background: rgba(59, 144, 230, .12);
+  color: #9ed5ff;
+  padding: 6px 10px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Masterclass */
+
+.masterclass-banner {
+  padding: 22px;
+  border: 1px solid rgba(90, 180, 255, .2);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 95% 10%, rgba(36, 191, 206, .15), transparent 35%),
+    linear-gradient(120deg, #102f53, #0b2038);
+}
+
+.masterclass-chat {
+  overflow: hidden;
+  border: 1px solid rgba(112, 178, 255, .2);
+  border-radius: 18px;
+  background: rgba(7, 20, 36, .8);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, .16);
+}
+
+.masterclass-messages {
+  min-height: 300px;
+  max-height: 560px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 20px;
+}
+
+.masterclass-message {
+  max-width: 88%;
+  padding: 14px 16px;
+  border: 1px solid rgba(112, 178, 255, .15);
+  border-radius: 15px 15px 15px 4px;
+  background: linear-gradient(140deg, #122e4c, #0d2138);
+  animation: ailDashboardEnter .25s ease both;
+}
+
+.masterclass-message.own-message {
+  align-self: flex-end;
+  border-color: rgba(50, 176, 209, .28);
+  border-radius: 15px 15px 4px 15px;
+  background: linear-gradient(140deg, #10445a, #10334a);
+}
+
+.masterclass-message-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 9px;
+}
+
+.masterclass-message-head strong {
+  color: #e8f5ff;
+  font-size: 12px;
+}
+
+.masterclass-message p {
+  color: #d7e6f5;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.masterclass-message small {
+  display: block;
+  margin-top: 9px;
+  color: #8ca9c6;
+  font-size: 10px;
+}
+
+.masterclass-compose {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-top: 1px solid rgba(112, 178, 255, .15);
+  background: rgba(13, 32, 53, .92);
+}
+
+.masterclass-compose label {
+  color: #c8def2;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.masterclass-compose textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 14px;
+  resize: vertical;
+  border: 1px solid rgba(112, 178, 255, .2);
+  border-radius: 12px;
+  outline: none;
+  background: #081a2d;
+  color: #f2f8ff;
+  font: inherit;
+}
+
+.masterclass-compose textarea:focus {
+  border-color: #4daeff;
+  box-shadow: 0 0 0 3px rgba(77, 174, 255, .1);
+}
+
+.masterclass-compose button {
+  justify-self: end;
+}
+
+/* Phone layout */
+
+@media (max-width: 720px) {
+  .welcome-banner {
+    min-height: 165px;
+  }
+
+  .welcome-banner::before {
+    right: 10px;
+    font-size: 115px;
+  }
+
+  .masterclass-banner {
+    padding: 17px;
+  }
+
+  .masterclass-messages {
+    min-height: 250px;
+    max-height: 65vh;
+    padding: 13px;
+  }
+
+  .masterclass-message {
+    max-width: 96%;
+  }
+
+  .masterclass-compose {
+    padding: 13px;
+  }
+
+  .masterclass-compose button {
+    width: 100%;
+  }
+}
