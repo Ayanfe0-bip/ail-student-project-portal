@@ -1014,9 +1014,9 @@ async function navigateDashboard(section) {
     }
   }
 
-  const sidebar = document.getElementById("sidebar");
+    const sidebar = document.getElementById("sidebar");
   if (sidebar) sidebar.classList.remove("open");
-        }
+}
 
 function toggleSidebar() {
   const sidebar = document.getElementById("sidebar");
