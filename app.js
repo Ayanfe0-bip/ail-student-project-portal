@@ -899,30 +899,105 @@ async function navigateDashboard(section) {
       `;
     }
 
+    
     else if (section === "messages") {
       const result = await loadData(
         isAdmin ? "/api/admin-messages" : "/api/student-messages"
       );
 
-      html = `
-        <div class="content-section">
-          <p>${isAdmin
-            ? "Messages received from students and administrator conversations."
-            : "Your conversation with the AiL administration."}</p>
-        </div>
+      const messages = result.messages || [];
 
-        ${renderRecords(
-          result.messages || [],
-          message => recordCard(
-            message.senderName || (message.senderRole === "admin" ? "Administrator" : "Student"),
-            `${message.message || ""} • ${dateText(message.createdAt)}`,
-            message.read ? "Read" : "New"
-          ),
-          "No messages yet"
-        )}
+      html = `
+        <section class="content-section">
+          <h3>${isAdmin ? "Student conversations" : "Contact AiL Administration"}</h3>
+          <p>
+            ${isAdmin
+              ? "Read student messages and reply directly to each student."
+              : "Send a message to the administration and view their replies here."}
+          </p>
+        </section>
+
+        ${!isAdmin ? `
+          <section class="content-section">
+            <h3>Send a message</h3>
+            <form id="student-message-form">
+              <div class="form-group">
+                <label for="student-message-text">Your message</label>
+                <textarea
+                  class="form-control"
+                  id="student-message-text"
+                  name="message"
+                  rows="4"
+                  maxlength="5000"
+                  placeholder="Write your message..."
+                  required
+                ></textarea>
+              </div>
+              <button class="btn btn-primary" type="submit">
+                Send Message
+              </button>
+            </form>
+          </section>
+        ` : ""}
+
+        ${messages.length === 0
+          ? emptyState("No messages yet")
+          : messages.map(message => {
+              const fromAdmin = message.senderRole === "admin";
+              const sender = message.senderName ||
+                (fromAdmin ? "Administrator" : "Student");
+
+              const studentId = message.senderId ||
+                message.sender_id ||
+                message.studentId ||
+                message.student_id || "";
+
+              const studentEmail = message.senderEmail ||
+                message.sender_email ||
+                message.studentEmail ||
+                message.student_email || "";
+
+              return `
+                <article class="content-section record-card">
+                  <div class="content-heading">
+                    <h3>${escapeHTML(sender)}</h3>
+                    <span class="status-badge">
+                      ${fromAdmin ? "Administrator reply" : "Student message"}
+                    </span>
+                  </div>
+
+                  <p>${escapeHTML(message.message || "")}</p>
+                  <small>${escapeHTML(dateText(message.createdAt))}</small>
+
+                  ${isAdmin && !fromAdmin ? `
+                    <form class="admin-reply-form"
+                      data-student-id="${escapeHTML(studentId)}"
+                      data-student-email="${escapeHTML(studentEmail)}">
+
+                      <div class="form-group">
+                        <label>Reply to this student</label>
+                        <textarea
+                          class="form-control"
+                          name="message"
+                          rows="3"
+                          maxlength="5000"
+                          placeholder="Write your reply..."
+                          required
+                        ></textarea>
+                      </div>
+
+                      <button class="btn btn-primary" type="submit">
+                        Send Reply
+                      </button>
+                    </form>
+                  ` : ""}
+                </article>
+              `;
+            }).join("")
+        }
       `;
     }
-
+      
     else if (section === "notifications") {
       const result = await loadData(
         isAdmin ? "/api/admin-announcements" : "/api/student-notifications"
