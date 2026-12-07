@@ -696,3 +696,72 @@ function navigateDashboard(section) {
   content.innerHTML = `
     <div class="content-heading">
       <h2>${labels[section] || "Workspace"}</h2
+       
+>
+    </div>
+
+    <div class="empty-state">
+      <span class="empty-icon">✦</span>
+      <strong>${labels[section] || "Workspace"} is being prepared</strong>
+      <p>This section will become available as its features are connected.</p>
+    </div>
+  `;
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById("sidebar");
+
+  if (sidebar) {
+    sidebar.classList.toggle("open");
+  }
+}
+
+async function logout() {
+  try {
+    await fetch("/api/logout", {
+      method: "POST"
+    });
+  } catch (error) {
+    console.error("Logout error:", error);
+  }
+
+  state.user = null;
+  renderHome();
+  showNotice("You have signed out successfully.", "success");
+}
+
+async function checkExistingSession() {
+  try {
+    const response = await fetch("/api/status", {
+      method: "GET",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      renderHome();
+      return;
+    }
+
+    const result = await response.json();
+
+    if (result.authenticated && result.user) {
+      state.user = result.user;
+
+      if (result.user.role === "admin") {
+        showAdminDashboard();
+        return;
+      }
+
+      if (result.user.role === "student") {
+        showStudentDashboard();
+        return;
+      }
+    }
+  } catch (error) {
+    console.error("Session check failed:", error);
+  }
+
+  renderHome();
+}
+
+checkExistingSession();
