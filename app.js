@@ -1044,20 +1044,80 @@ async function navigateDashboard(section) {
       `;
     }
 
+   
     else if (section === "masterclass") {
+      const result = await loadData("/api/masterclass");
+      const messages = result.messages || [];
+
       html = `
+        <section class="content-section masterclass-banner">
+          <div class="content-heading">
+            <div>
+              <h3>🎓 AiL Masterclass Community</h3>
+              <p>One shared learning space for all approved students and AiL administrators.</p>
+            </div>
+            <span class="status-badge">Live Classroom</span>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span>Total Class Messages</span>
+              <strong>${messages.length}</strong>
+            </article>
+            <article class="stat-card">
+              <span>Your Role</span>
+              <strong>${escapeHTML(state.user.role === "admin" ? "Admin" : "Student")}</strong>
+            </article>
+          </div>
+        </section>
+
         <section class="content-section">
           <div class="content-heading">
-            <h3>AiL Masterclass</h3>
+            <h3>Class Discussion</h3>
+            <p>Share questions, ideas and learning updates.</p>
           </div>
-          <div class="empty-state">
-            <span class="empty-icon">🎓</span>
-            <strong>Shared learning community</strong>
-            <p>The Masterclass messaging, media sharing and voice-note features are being connected.</p>
+
+          <div class="masterclass-chat">
+            <div class="masterclass-messages">
+              ${messages.length === 0
+                ? emptyState("Welcome to the AiL Masterclass. Start the first discussion!")
+                : messages.map(message => {
+                    const ownMessage =
+                      String(message.senderId || "") ===
+                      String(state.user.id || state.user.studentId || state.user.student_id || state.user.email || "");
+
+                    return `
+                      <article class="masterclass-message ${ownMessage ? "own-message" : ""}">
+                        <div class="masterclass-message-head">
+                          <strong>${escapeHTML(message.senderName || "AiL Member")}</strong>
+                          <span class="status-badge">${escapeHTML(message.senderRole || "student")}</span>
+                        </div>
+                        <p>${escapeHTML(message.message || "")}</p>
+                        <small>${escapeHTML(dateText(message.createdAt))}</small>
+                      </article>
+                    `;
+                  }).join("")
+              }
+            </div>
+
+            <form id="masterclass-message-form" class="masterclass-compose">
+              <label for="masterclass-message">Send to the class</label>
+              <textarea
+                id="masterclass-message"
+                name="message"
+                rows="3"
+                maxlength="5000"
+                placeholder="Write a question or share something with the class..."
+                required
+              ></textarea>
+              <button class="btn btn-primary" type="submit">
+                Send to Masterclass
+              </button>
+            </form>
           </div>
         </section>
       `;
     }
+    
 
     if (content.isConnected) {
       content.innerHTML = `
