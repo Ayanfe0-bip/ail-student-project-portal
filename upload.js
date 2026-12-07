@@ -1,6 +1,4 @@
 
-import { upload } from "https://esm.sh/@vercel/blob@2.0.0/client";
-
 window.AILUpload = async function (
   file,
   student,
@@ -66,26 +64,37 @@ window.AILUpload = async function (
   const pathname =
     `projects/${safeIdentifier}/${Date.now()}-${safeFilename}`;
 
-  const result = await upload(pathname, file, {
-    access: "private",
-    handleUploadUrl: "/api/student-upload-url",
-    contentType: file.type,
+  try {
+    const { upload } = await import(
+      "https://esm.sh/@vercel/blob@2.0.0/client"
+    );
 
-    onUploadProgress(progress) {
-      if (typeof onProgress === "function") {
-        onProgress({
-          loaded: progress.loaded,
-          total: progress.total,
-          percentage: progress.percentage
-        });
+    const result = await upload(pathname, file, {
+      access: "private",
+      handleUploadUrl: "/api/student-upload-url",
+      contentType: file.type,
+
+      onUploadProgress(progress) {
+        if (typeof onProgress === "function") {
+          onProgress({
+            loaded: progress.loaded,
+            total: progress.total,
+            percentage: progress.percentage
+          });
+        }
       }
-    }
-  });
+    });
 
-  return {
-    url: result.url,
-    pathname: result.pathname,
-    contentType: result.contentType,
-    isVideo
-  };
+    return {
+      url: result.url,
+      pathname: result.pathname,
+      contentType: result.contentType,
+      isVideo
+    };
+  } catch (error) {
+    console.error("Project file upload failed:", error);
+    throw new Error(
+      error.message || "Unable to upload your project file."
+    );
+  }
 };
