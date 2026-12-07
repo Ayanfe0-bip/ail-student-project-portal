@@ -4,12 +4,12 @@ const crypto = require("crypto");
 const {
   setSessionCookie,
   verifyPassword
-  } = require("../auth");
+} = require("../../../lib/auth");
 
 const {
   listJSON,
   readJSON
-  } = require("../storage");
+} = require("../../../lib/storage");
 
 function send(res, status, data) {
   return res.status(status).json(data);
@@ -87,6 +87,7 @@ async function findStudent(email) {
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
+
     return send(res, 405, {
       error: "Method not allowed."
     });
@@ -227,4 +228,4 @@ module.exports = async function handler(req, res) {
     });
   }
 };
-  
+        
